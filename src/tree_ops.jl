@@ -114,6 +114,7 @@ end
 
 @inline maybe_update_index(v::AbstractVector, i, val) = (v[i] = val; v)
 @inline maybe_update_index(v::Number, i, val) = val
+@inline _skip_knn(skip, i::Integer, self_idx::Integer) = skip(i, self_idx)
 
 # Checks the distance function and add those points that are among the k best.
 # Uses a heap for fast insertion.
@@ -125,7 +126,7 @@ end
     has_set = dedup !== nothing
     for z in get_leaf_range(tree.tree_data, index)
         orig_idx = tree.indices[z]
-        if orig_idx == self_idx || skip(orig_idx)
+        if orig_idx == self_idx || _skip_knn(skip, orig_idx, self_idx)
             continue
         end
         idx = tree.reordered ? z : orig_idx
